@@ -430,27 +430,41 @@ def iter_all_package_dirs(cfg: InitToolConfig, root: Path) -> list[Path]:
 
 
 def collect_test_dirs(cfg: InitToolConfig, root: Path) -> list[Path]:
-    """Collect test directories containing Python files."""
+    """Collect test directories that must be package markers.
+
+    A directory qualifies if it directly contains a Python file, or if it is an
+    ancestor (up to and including ``root``) of such a directory. Without the
+    ancestors, the package chain is broken and pytest's default ``prepend``
+    import mode computes wrong module names (e.g. ``coverage.conftest``).
+    """
     if not root.exists():
         return []
 
-    result: list[Path] = []
+    dirs_with_python: set[Path] = set()
 
     if any(path.is_file() and path.suffix == ".py" for path in root.iterdir()):
-        result.append(root)
+        dirs_with_python.add(root)
 
-    for directory in sorted(root.rglob("*")):
+    for directory in root.rglob("*"):
         if not directory.is_dir() or is_ignored_dir(cfg, directory):
             continue
 
-        has_python_file = any(
-            path.is_file() and path.suffix == ".py" for path in directory.iterdir()
-        )
+        if any(path.is_file() and path.suffix == ".py" for path in directory.iterdir()):
+            dirs_with_python.add(directory)
 
-        if has_python_file:
-            result.append(directory)
+    result: set[Path] = set()
 
-    return sorted(set(result))
+    for directory in dirs_with_python:
+        current = directory
+
+        while current != root:
+            result.add(current)
+            current = current.parent
+
+    if dirs_with_python:
+        result.add(root)
+
+    return sorted(result)
 
 
 def has_immediate_subpackages(cfg: InitToolConfig, directory: Path) -> bool:
