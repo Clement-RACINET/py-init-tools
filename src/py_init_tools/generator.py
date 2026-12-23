@@ -64,6 +64,36 @@ def ruff_import_name_sort_key(name: str) -> tuple[int, str]:
     return group, name.lower()
 
 
+METADATA_VERSION_IMPORT = (
+    "from importlib.metadata import PackageNotFoundError, version as _dist_version"
+)
+
+
+def render_metadata_version(distribution_name: str) -> str:
+    """Render a ``__version__`` read from installed package metadata."""
+    return (
+        "try:\n"
+        f'    __version__ = _dist_version("{distribution_name}")\n'
+        "except PackageNotFoundError:  # pragma: no cover\n"
+        '    __version__ = "0.0.0+unknown"\n'
+    )
+
+
+def exports_version(cfg: InitToolConfig) -> bool:
+    """Return whether the root package defines ``__version__``."""
+    metadata = cfg.version_from_metadata and cfg.distribution_name is not None
+
+    return metadata or cfg.package_version is not None
+
+
+def version_fields(cfg: InitToolConfig) -> dict[str, str | None]:
+    """Return version-related InitRenderSpec fields for the root package."""
+    if cfg.version_from_metadata and cfg.distribution_name is not None:
+        return {"distribution_name": cfg.distribution_name, "version": None}
+
+    return {"distribution_name": None, "version": cfg.package_version}
+
+
 @dataclass(frozen=True, slots=True)
 class InitRenderSpec:
     """Specification used to render a generated __init__.py file."""
@@ -74,6 +104,7 @@ class InitRenderSpec:
     imports_block: str
     all_names: list[str]
     version: str | None = None
+    distribution_name: str | None = None
 
 
 def dedupe_import_entries(
@@ -135,9 +166,13 @@ def format_all_assignment(names: list[str]) -> str:
 
 def render_init_file(spec: InitRenderSpec) -> str:
     """Render a generated __init__.py file."""
+    metadata_import = ""
     version_block = ""
 
-    if spec.version is not None:
+    if spec.distribution_name is not None:
+        metadata_import = f"{METADATA_VERSION_IMPORT}\n\n"
+        version_block = "\n" + render_metadata_version(spec.distribution_name)
+    elif spec.version is not None:
         version_block = f'\n__version__ = "{spec.version}"\n'
 
     all_assignment = format_all_assignment(spec.all_names)
@@ -152,7 +187,7 @@ def render_init_file(spec: InitRenderSpec) -> str:
 
 from __future__ import annotations
 
-{spec.imports_block}
+{metadata_import}{spec.imports_block}
 
 {all_assignment}
 {version_block}'''
@@ -260,7 +295,7 @@ def gen_lightweight_init(
     package_label = pkg_root.name if rel_key == "." else rel_key
 
     if rel_key == ".":
-        all_names = ["__version__"] if cfg.package_version is not None else []
+        all_names = ["__version__"] if exports_version(cfg) else []
 
         return render_init_file(
             InitRenderSpec(
@@ -269,7 +304,7 @@ def gen_lightweight_init(
                 docstring=cfg.package_description,
                 imports_block="# Root re-exports are disabled by configuration",
                 all_names=all_names,
-                version=cfg.package_version,
+                **version_fields(cfg),
             )
         )
 
@@ -330,7 +365,7 @@ def gen_package_init(cfg: InitToolConfig, pkg_root: Path) -> str:
     entries = entries_from_nested_package(cfg, pkg_root, pkg_root)
     imports_block, all_names = entries_to_imports_and_all(entries)
 
-    if cfg.package_version is not None:
+    if exports_version(cfg):
         all_names = [*all_names, "__version__"]
 
     return render_init_file(
@@ -340,7 +375,7 @@ def gen_package_init(cfg: InitToolConfig, pkg_root: Path) -> str:
             docstring=cfg.package_description,
             imports_block=imports_block,
             all_names=all_names,
-            version=cfg.package_version,
+            **version_fields(cfg),
         )
     )
 

@@ -46,7 +46,9 @@ class InitToolConfig:
         project_root: Root directory of the project being processed.
         package_roots: Python package root directories.
         test_roots: Test root directories.
-        package_version: Optional package version written in root packages.
+        package_version: Optional hard-coded version (deprecated).
+        version_from_metadata: Read __version__ from installed metadata.
+        distribution_name: Distribution name used for the metadata lookup.
         package_description: Root package docstring description.
         generated_marker: Human-readable generated-file marker.
         sentinel_search_lines: Number of initial lines searched for a sentinel.
@@ -67,6 +69,8 @@ class InitToolConfig:
     test_roots: tuple[Path, ...]
 
     package_version: str | None = None
+    version_from_metadata: bool = False
+    distribution_name: str | None = None
     package_description: str = "Python package."
     generated_marker: str = DEFAULT_GENERATED_MARKER
     sentinel_search_lines: int = DEFAULT_SENTINEL_SEARCH_LINES

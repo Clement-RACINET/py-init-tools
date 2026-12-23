@@ -150,6 +150,18 @@ def _get_tool_table(data: Mapping[str, object]) -> dict[str, object]:
     return dict(cast("Mapping[str, object]", raw_config))
 
 
+def _project_name(data: Mapping[str, object]) -> str | None:
+    """Return [project] name from pyproject data."""
+    project = data.get("project")
+
+    if not isinstance(project, Mapping):
+        return None
+
+    project_mapping = cast("Mapping[object, object]", project)
+
+    return _as_optional_str(project_mapping.get("name"))
+
+
 def _resolve_paths(cwd: Path, paths: tuple[str, ...]) -> tuple[Path, ...]:
     """Resolve string paths relative to the current working directory."""
     return tuple((cwd / path).resolve() for path in paths)
@@ -221,6 +233,14 @@ def load_config(
         test_roots=resolved_test_roots,
         package_version=_as_optional_str(
             raw_config.get("package_version"),
+        ),
+        version_from_metadata=_as_bool(
+            raw_config.get("version_from_metadata"),
+            default=False,
+        ),
+        distribution_name=(
+            _as_optional_str(raw_config.get("distribution_name"))
+            or _project_name(pyproject_data)
         ),
         package_description=_as_str(
             raw_config.get("package_description"),
