@@ -1,7 +1,7 @@
 <!--
 SPDX-FileCopyrightText: 2026 Clément RACINET
 
-SPDX-License-Identifier: X11
+SPDX-License-Identifier: MIT
 -->
 
 <div align="center">
@@ -405,7 +405,7 @@ header is **preserved** whenever the file is updated or repaired, and is
 ```python
 # SPDX-FileCopyrightText: 2026 Example Author
 #
-# SPDX-License-Identifier: X11
+# SPDX-License-Identifier: MIT
 
 # @generated py-init-tools format=1 id=... version=1 revision=1
 """My Python package.
@@ -661,5 +661,5 @@ The version lives **only** in `pyproject.toml`. It is exposed as
 
 Copyright (c) 2026 Clément RACINET
 
-Distributed under the X11 License with an additional no-endorsement clause.
+Distributed under the MIT License.
 See [`LICENSE`](LICENSE) for details.

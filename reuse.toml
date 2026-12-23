@@ -1,13 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Clément RACINET
 #
-# SPDX-License-Identifier: X11
+# SPDX-License-Identifier: MIT
 
 version = 1
 
 [[annotations]]
 path = [
   ".coveragerc",
-  ".coverage",
   ".gitattributes",
   ".gitignore",
   ".gitlab-ci.yml",
@@ -22,7 +21,7 @@ path = [
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Clément RACINET"
-SPDX-License-Identifier = "X11"
+SPDX-License-Identifier = "MIT"
 
 [[annotations]]
 path = [
@@ -30,4 +29,4 @@ path = [
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Clément RACINET"
-SPDX-License-Identifier = "X11"
+SPDX-License-Identifier = "MIT"

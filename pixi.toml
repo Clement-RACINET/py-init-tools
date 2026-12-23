@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Clément RACINET
 #
-# SPDX-License-Identifier: X11
+# SPDX-License-Identifier: MIT
 
 [workspace]
 channels = ["conda-forge"]
@@ -23,7 +23,7 @@ ruff-fix = "ruff check src tests --fix"
 ruff-format = "ruff format src tests"
 typecheck = "basedpyright"
 
-reuse-annotate-all = """reuse annotate --copyright "Clément RACINET" --license "X11" --year "2026" --recursive --skip-unrecognised . """
+reuse-annotate-all = """reuse annotate --copyright "Clément RACINET" --license "MIT" --year "2026" --recursive --skip-unrecognised . """
 
 check = { depends-on = ["ruff-check", "typecheck"] }
 format = { depends-on = ["ruff-fix", "ruff-format"] }

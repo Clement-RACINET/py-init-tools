@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Clément RACINET
 # SPDX-FileCopyrightText: 2026 Clément RACINET
 #
-# SPDX-License-Identifier: X11
+# SPDX-License-Identifier: MIT
 """Command-line interface for py-init-tools."""
 
 from __future__ import annotations
